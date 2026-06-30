@@ -1,0 +1,139 @@
+@using ShowsOnSale.World
+@using ShowsOnSale.World.Models
+
+<div class="panel">
+    <div class="list-col">
+        <input class="search" type="search" placeholder="Filter 250 countries…"
+               @bind="_filter" @bind:event="oninput" />
+        <div class="rows">
+            @foreach (var c in Filtered)
+            {
+                <div class="row @(c == _selected ? "selected" : "")" @onclick="() => Select(c)">
+                    <span class="flag">@(string.IsNullOrEmpty(c.Emoji) ? "🏳️" : c.Emoji)</span>
+                    <div class="main">
+                        <div class="name">@c.Name</div>
+                        <div class="meta">@(string.IsNullOrWhiteSpace(c.Region) ? "—" : c.Region) · @CityCount(c).ToString("N0") cities</div>
+                    </div>
+                    <span class="badge">@c.Iso2</span>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="detail">
+        @if (_selected is null)
+        {
+            <p class="placeholder">Select a country.</p>
+        }
+        else
+        {
+            var c = _selected;
+            <h2>@c.Emoji @c.Name</h2>
+            <p class="country-native">@c.Native@(string.IsNullOrEmpty(c.Nationality) ? "" : $" · {c.Nationality}")</p>
+
+            <div class="kv">
+                @Cell("ISO2", c.Iso2, true)
+                @Cell("ISO3", c.Iso3, true)
+                @Cell("Numeric", c.NumericCode, true)
+                @Cell("Capital", c.Capital)
+                @Cell("Phone", "+" + c.PhoneCode, true)
+                @Cell("TLD", c.Tld, true)
+                @Cell("Currency", $"{c.CurrencySymbol} {c.Currency} — {c.CurrencyName}")
+                @Cell("Region", c.Subregion is { Length: > 0 } ? $"{c.Region} / {c.Subregion}" : c.Region)
+                @Cell("Coordinates", $"{c.Latitude}, {c.Longitude}", true)
+                @Cell("Emoji unicode", c.EmojiU, true)
+            </div>
+
+            @if (c.Timezones is { Count: > 0 })
+            {
+                <div class="section-title">Timezones (@c.Timezones.Count)</div>
+                <div class="chips">
+                    @foreach (var t in c.Timezones)
+                    {
+                        <span class="chip" title="@t.TzName">@t.ZoneName (@t.GmtOffsetName)</span>
+                    }
+                </div>
+            }
+
+            @if (c.Translations is { Count: > 0 })
+            {
+                <div class="section-title">Translations (@c.Translations.Count)</div>
+                <div class="chips">
+                    @foreach (var kv in c.Translations)
+                    {
+                        <span class="chip"><b>@kv.Key</b> @kv.Value</span>
+                    }
+                </div>
+            }
+
+            <div class="section-title">States / Regions (@(c.States?.Count ?? 0))</div>
+            @if (c.States is { Count: > 0 })
+            {
+                @foreach (var s in c.States.OrderBy(s => s.Name))
+                {
+                    <div class="state-item @(_openStates.Contains(s.Id) ? "open" : "")">
+                        <div class="state-head" @onclick="() => Toggle(s.Id)">
+                            <span class="name">@s.Name</span>
+                            @if (!string.IsNullOrEmpty(s.Type)) { <span class="muted">@s.Type</span> }
+                            @if (!string.IsNullOrEmpty(s.StateCode)) { <span class="badge">@s.StateCode</span> }
+                            <span class="badge">@((s.Cities?.Count ?? 0).ToString("N0")) cities</span>
+                        </div>
+                        @if (_openStates.Contains(s.Id))
+                        {
+                            <div class="state-cities">
+                                @if (s.Cities is { Count: > 0 })
+                                {
+                                    <div class="city-grid">
+                                        @foreach (var ci in s.Cities.OrderBy(ci => ci.Name))
+                                        {
+                                            <div class="city">@ci.Name<span class="coord">@Coord(ci.LatitudeValue),@Coord(ci.LongitudeValue)</span></div>
+                                        }
+                                    </div>
+                                }
+                                else
+                                {
+                                    <p class="muted">No cities.</p>
+                                }
+                            </div>
+                        }
+                    </div>
+                }
+            }
+            else
+            {
+                <p class="muted">No state-level data.</p>
+            }
+        }
+    </div>
+</div>
+
+@code {
+    private string _filter = "";
+    private Country? _selected;
+    private readonly HashSet<int> _openStates = new();
+
+    private static readonly List<Country> All = WorldData.All.OrderBy(c => c.Name).ToList();
+
+    private IEnumerable<Country> Filtered =>
+        string.IsNullOrWhiteSpace(_filter)
+            ? All
+            : All.Where(c => $"{c.Name} {c.Iso2} {c.Region}".Contains(_filter, StringComparison.OrdinalIgnoreCase));
+
+    private static int CityCount(Country c) => c.States?.Sum(s => s.Cities?.Count ?? 0) ?? 0;
+
+    private void Select(Country c)
+    {
+        _selected = c;
+        _openStates.Clear();
+    }
+
+    private void Toggle(int stateId)
+    {
+        if (!_openStates.Add(stateId)) _openStates.Remove(stateId);
+    }
+
+    private static string Coord(double? v) => v?.ToString("0.00") ?? "?";
+
+    private RenderFragment? Cell(string k, string? v, bool mono = false) =>
+        string.IsNullOrWhiteSpace(v) ? null : @<div class="cell"><div class="k">@k</div><div class="v @(mono ? "mono" : "")">@v</div></div>;
+}

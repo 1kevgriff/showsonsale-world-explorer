@@ -1,0 +1,84 @@
+@using ShowsOnSale.World
+@using ShowsOnSale.World.Models
+
+<div class="panel">
+    <div class="list-col">
+        <input class="search" type="search" placeholder="Filter 401 metro areas…"
+               @bind="_filter" @bind:event="oninput" />
+        <div class="rows">
+            @foreach (var m in Filtered)
+            {
+                <div class="row @(m == _selected ? "selected" : "")" @onclick="() => _selected = m">
+                    <div class="main">
+                        <div class="name">@(m.ShortName ?? m.Name)</div>
+                        <div class="meta">@m.Type · pop @((m.Population ?? 0).ToString("N0"))</div>
+                    </div>
+                    <span class="badge">@(m.Members?.Count ?? 0) mem</span>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="detail">
+        @if (_selected is null)
+        {
+            <p class="placeholder">Select a metro area.</p>
+        }
+        else
+        {
+            var m = _selected;
+            var single = WorldData.GetMetroTimezone(m)?.ZoneName;
+            var zones = WorldData.GetMetroTimezones(m).Select(t => t.ZoneName).ToList();
+            <h2>@m.Name</h2>
+            <p class="country-native">@m.ShortName</p>
+            <div class="kv">
+                @Cell("Id", m.Id, true)
+                @Cell("CBSA Code", m.Code, true)
+                @Cell("Type", m.Type.ToString())
+                @Cell("Population", (m.Population ?? 0).ToString("N0"))
+                @Cell("Country", string.Join(", ", m.Countries ?? new()), true)
+                @Cell("CSA", m.CsaId, true)
+                @Cell("Coordinates", $"{m.Latitude}, {m.Longitude}", true)
+                @Cell("Time zone", m.TimeZoneId, true)
+            </div>
+
+            @if (!string.IsNullOrEmpty(single))
+            {
+                <div class="section-title">Resolved zone (GetMetroTimezone)</div>
+                <div class="chips"><span class="chip accent">@single</span></div>
+            }
+            @if (zones.Count > 0)
+            {
+                <div class="section-title">Zones (GetMetroTimezones, @zones.Count)</div>
+                <div class="chips">@foreach (var z in zones) { <span class="chip">@z</span> }</div>
+            }
+
+            <div class="section-title">Members (@(m.Members?.Count ?? 0))</div>
+            @foreach (var mm in m.Members ?? new())
+            {
+                <div class="row">
+                    <div class="main">
+                        <div class="name">@mm.Name</div>
+                        <div class="meta">@mm.Type@(string.IsNullOrEmpty(mm.StateName) ? "" : $" · {mm.StateName}") (@mm.CountryIso2)</div>
+                    </div>
+                </div>
+            }
+        }
+    </div>
+</div>
+
+@code {
+    private string _filter = "";
+    private MetroArea? _selected;
+
+    private static readonly List<MetroArea> All =
+        WorldData.MetroAreas.OrderByDescending(m => m.Population ?? 0).ToList();
+
+    private IEnumerable<MetroArea> Filtered =>
+        string.IsNullOrWhiteSpace(_filter)
+            ? All
+            : All.Where(m => $"{m.Name} {m.CountryIso2} {m.Code}".Contains(_filter, StringComparison.OrdinalIgnoreCase));
+
+    private RenderFragment? Cell(string k, string? v, bool mono = false) =>
+        string.IsNullOrWhiteSpace(v) ? null : @<div class="cell"><div class="k">@k</div><div class="v @(mono ? "mono" : "")">@v</div></div>;
+}

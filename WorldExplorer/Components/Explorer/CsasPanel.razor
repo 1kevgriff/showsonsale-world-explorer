@@ -1,0 +1,45 @@
+@using ShowsOnSale.World
+@using ShowsOnSale.World.Models
+
+<div class="panel">
+    <div class="list-col wide">
+        <input class="search" type="search" placeholder="Filter 159 combined statistical areas…"
+               @bind="_filter" @bind:event="oninput" />
+        <div class="rows">
+            @foreach (var c in Filtered)
+            {
+                <div class="state-item open">
+                    <div class="state-head">
+                        <span class="name">@c.Name</span>
+                        <span class="badge">pop @((c.Population ?? 0).ToString("N0"))</span>
+                        <span class="badge">@(c.MetroIds?.Count ?? 0) metros</span>
+                    </div>
+                    <div class="state-cities">
+                        <div class="chips">
+                            @foreach (var mid in c.MetroIds ?? new())
+                            {
+                                var m = WorldData.GetMetroAreaById(mid);
+                                if (m is not null)
+                                {
+                                    <span class="chip">@m.Name <span class="muted">@((m.Population ?? 0).ToString("N0"))</span></span>
+                                }
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    private string _filter = "";
+
+    private static readonly List<CombinedStatisticalArea> All =
+        WorldData.CombinedStatisticalAreas.OrderByDescending(c => c.Population ?? 0).ToList();
+
+    private IEnumerable<CombinedStatisticalArea> Filtered =>
+        string.IsNullOrWhiteSpace(_filter)
+            ? All
+            : All.Where(c => c.Name.Contains(_filter, StringComparison.OrdinalIgnoreCase));
+}

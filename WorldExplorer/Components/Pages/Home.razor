@@ -1,0 +1,51 @@
+@page "/"
+@using ShowsOnSale.World
+@using WorldExplorer.Components.Explorer
+@rendermode InteractiveServer
+
+<PageTitle>ShowsOnSale.World Explorer</PageTitle>
+
+<div class="app-shell">
+    <header class="topbar">
+        <div class="brand">
+            <span class="globe">🌍</span>
+            <div>
+                <h1>ShowsOnSale.World</h1>
+                <p class="sub">Blazor Server explorer · <code>2.0.1</code></p>
+            </div>
+        </div>
+        <div class="stats">
+            <div class="stat"><b>@WorldData.All.Count.ToString("N0")</b><span>Countries</span></div>
+            <div class="stat"><b>@_states.ToString("N0")</b><span>States</span></div>
+            <div class="stat"><b>@_cities.ToString("N0")</b><span>Cities</span></div>
+            <div class="stat"><b>@WorldData.MetroAreas.Count.ToString("N0")</b><span>Metros</span></div>
+            <div class="stat"><b>@WorldData.CombinedStatisticalAreas.Count.ToString("N0")</b><span>CSAs</span></div>
+            <div class="stat"><b>@WorldData.Timezones.Count().ToString("N0")</b><span>Timezones</span></div>
+        </div>
+    </header>
+
+    <nav class="tabs">
+        @foreach (var t in _tabs)
+        {
+            <button class="tab @(t == _active ? "active" : "")" @onclick="() => _active = t">@t</button>
+        }
+    </nav>
+
+    <main>
+        @switch (_active)
+        {
+            case "Countries":   <CountriesPanel />;  break;
+            case "Metro Areas": <MetrosPanel />;     break;
+            case "CSAs":        <CsasPanel />;        break;
+            case "Timezones":   <TimezonesPanel />;  break;
+        }
+    </main>
+</div>
+
+@code {
+    private readonly string[] _tabs = ["Countries", "Metro Areas", "CSAs", "Timezones"];
+    private string _active = "Countries";
+
+    private readonly int _states = WorldData.All.Sum(c => c.States?.Count ?? 0);
+    private readonly int _cities = WorldData.All.Sum(c => c.States?.Sum(s => s.Cities?.Count ?? 0) ?? 0);
+}

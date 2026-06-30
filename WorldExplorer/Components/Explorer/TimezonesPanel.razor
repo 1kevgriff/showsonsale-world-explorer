@@ -1,0 +1,39 @@
+@using ShowsOnSale.World
+@using ShowsOnSale.World.Models
+
+<div class="panel">
+    <div class="list-col wide">
+        <input class="search" type="search" placeholder="Filter timezones…"
+               @bind="_filter" @bind:event="oninput" />
+        <div class="rows">
+            <table class="tz">
+                <thead>
+                    <tr><th>Zone</th><th>Abbr</th><th>GMT Offset</th><th>TZ Name</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var t in Filtered)
+                    {
+                        <tr>
+                            <td class="mono">@t.ZoneName</td>
+                            <td>@t.Abbreviation</td>
+                            <td class="mono">@t.GmtOffsetName</td>
+                            <td class="muted">@t.TzName</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@code {
+    private string _filter = "";
+
+    private static readonly List<Timezone> All =
+        WorldData.Timezones.OrderBy(t => t.GmtOffset).ThenBy(t => t.ZoneName).ToList();
+
+    private IEnumerable<Timezone> Filtered =>
+        string.IsNullOrWhiteSpace(_filter)
+            ? All
+            : All.Where(t => $"{t.ZoneName} {t.Abbreviation} {t.GmtOffsetName}".Contains(_filter, StringComparison.OrdinalIgnoreCase));
+}
