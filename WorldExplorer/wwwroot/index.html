@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShowsOnSale.World Explorer</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="globe">🌍</span>
+      <div>
+        <h1>ShowsOnSale.World</h1>
+        <p class="sub">Data explorer · <code id="pkgver">2.0.1-beta.95</code></p>
+      </div>
+    </div>
+    <div class="stats" id="stats"><span class="muted">loading…</span></div>
+  </header>
+
+  <nav class="tabs" id="tabs">
+    <button class="tab active" data-tab="countries">Countries</button>
+    <button class="tab" data-tab="metros">Metro Areas</button>
+    <button class="tab" data-tab="csas">CSAs</button>
+    <button class="tab" data-tab="timezones">Timezones</button>
+  </nav>
+
+  <main>
+    <!-- COUNTRIES -->
+    <section id="panel-countries" class="panel active">
+      <div class="list-col">
+        <input type="search" id="country-search" placeholder="Filter 250 countries…" autocomplete="off" />
+        <div id="country-list" class="rows"></div>
+      </div>
+      <div id="country-detail" class="detail"><p class="placeholder">Select a country.</p></div>
+    </section>
+
+    <!-- METROS -->
+    <section id="panel-metros" class="panel">
+      <div class="list-col">
+        <input type="search" id="metro-search" placeholder="Filter 396 metro areas…" autocomplete="off" />
+        <div id="metro-list" class="rows"></div>
+      </div>
+      <div id="metro-detail" class="detail"><p class="placeholder">Select a metro area.</p></div>
+    </section>
+
+    <!-- CSAs -->
+    <section id="panel-csas" class="panel">
+      <div class="list-col wide">
+        <input type="search" id="csa-search" placeholder="Filter 159 combined statistical areas…" autocomplete="off" />
+        <div id="csa-list" class="rows"></div>
+      </div>
+    </section>
+
+    <!-- TIMEZONES -->
+    <section id="panel-timezones" class="panel">
+      <div class="list-col wide">
+        <input type="search" id="tz-search" placeholder="Filter timezones…" autocomplete="off" />
+        <div id="tz-list" class="rows"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
